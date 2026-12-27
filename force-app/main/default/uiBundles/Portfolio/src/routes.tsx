@@ -14,15 +14,11 @@ import AccountObjectDetail from "./pages/AccountObjectDetailPage";
 import AuthAppLayout from "./features/authentication/layouts/AuthAppLayout";
 
 export const routes: RouteObject[] = [
+  { path: "/", element: <Home />, handle: { showInNavigation: true, label: "Home" } },
   {
     path: "/",
     element: <AuthAppLayout />,
     children: [
-      {
-        index: true,
-        element: <Home />,
-        handle: { showInNavigation: true, label: "Home" }
-      },
       {
         path: '*',
         element: <NotFound />

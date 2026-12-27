@@ -1,0 +1,870 @@
+.career {
+  color: #091836;
+  font-family: Inter, system-ui, sans-serif;
+  --bar: 66px;
+  --line: #566680;
+}
+.career header {
+  height: var(--bar);
+  border-bottom: 1px solid #cedcf0;
+}
+.career button {
+  cursor: pointer;
+}
+.career button:focus-visible {
+  outline: 3px solid #006cd9;
+  outline-offset: 3px;
+}
+.career nav button {
+  font-size: 15px;
+  font-weight: 600;
+  border-bottom: 3px solid transparent;
+  padding: 3px 4px 0;
+}
+.career nav button:hover,
+.career nav [aria-current] {
+  color: #005fcc;
+  border-color: #0072df;
+}
+.career .identity.node {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 3vw, 48px);
+  padding: clamp(20px, 3vh, 38px) clamp(24px, 4vw, 64px);
+  border-radius: 28px;
+  box-shadow: 0 8px 26px #164a8524;
+}
+.career .portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(130px, 14cqw, 200px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #d9eeff;
+  border: 4px solid white;
+  box-shadow: 0 0 0 3px #0473e9;
+}
+.career .profile-play {
+  position: absolute;
+  left: 50%;
+  bottom: -16px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  font-size: 14px;
+  letter-spacing: normal;
+  white-space: nowrap;
+  color: white;
+  background: #117333;
+  border: 3px solid white;
+  border-radius: 999px;
+  box-shadow: 0 3px 8px #07412333;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .career .profile-play {
+    transition: transform 180ms ease;
+  }
+  .career .portrait:is(:hover, :focus-visible) .profile-play {
+    transform: translateY(-3px);
+  }
+}
+@media (max-width: 767px) {
+  .career .profile-play {
+    bottom: -14px;
+    gap: 3px;
+    font-size: 11px;
+    padding: 5px 7px;
+    border-width: 2px;
+  }
+}
+.career .intro {
+  border-left: 1px solid #ccd9ec;
+  padding-left: clamp(20px, 3vw, 48px);
+}
+.career h1 {
+  font-size: clamp(34px, 3.8cqw, 56px);
+  line-height: 1.2;
+}
+.career .role {
+  font-size: clamp(21px, 2.2cqw, 32px);
+  color: #0066dc;
+}
+.career .intro :is(button, .resume) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: white;
+  border: 1px solid #0067d9;
+  color: #005bc5;
+  border-radius: 7px;
+  padding: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.career .intro .resume,
+.career .intro button:first-child,
+.career .intro button:enabled:hover {
+  background: #0063d4;
+  color: white;
+}
+.career .canvas {
+  min-height: calc(100svh - var(--bar));
+  isolation: isolate;
+  background:
+    radial-gradient(#a4ccf6 1px, transparent 1px) center / 22px 22px,
+    linear-gradient(#f6fbff, #e2f2ff);
+  outline: none;
+}
+.career .canvas:before,
+.career .canvas:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 55%;
+  height: clamp(90px, 20vh, 260px);
+  z-index: -1;
+  background: url('../assets/images/trail.png') right bottom / 165% auto
+    no-repeat;
+  filter: grayscale(1) sepia(0.8) hue-rotate(165deg) saturate(3);
+  opacity: 0.55;
+  mask-image:
+    linear-gradient(transparent, #000 95%),
+    linear-gradient(90deg, #000, transparent 98%);
+  mask-composite: intersect;
+}
+.career .canvas:after {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+.career .toolbar {
+  align-self: flex-start;
+  margin: 20px;
+  padding: 10px 18px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px #18457720;
+  border: 1px solid #cedcf0;
+}
+.career .viewport {
+  overflow: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 6% 10vh;
+}
+.career .diagram {
+  margin: auto;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  container-type: inline-size;
+  animation: flow-enter 0.32s ease-out;
+}
+.career .node {
+  padding: 1em 1.3em;
+  font-weight: 700;
+  font-size: clamp(16px, 1.6cqw, 24px);
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #c3d2e5;
+  box-shadow:
+    0 4px 8px #18457718,
+    0 1px 2px #18457715;
+}
+.career .stem {
+  width: 0;
+  margin-inline: auto;
+}
+.career .stem,
+.career .fork {
+  height: clamp(34px, 6vh, 80px);
+  border-left: 2px solid var(--line);
+  position: relative;
+}
+.career .fork {
+  height: 4vh;
+}
+.career .branch {
+  position: relative;
+  padding: 0 4%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.career .branch:before {
+  content: '';
+  height: 5vh;
+  width: 100%;
+  border-top: 2px solid var(--line);
+  position: absolute;
+}
+.career .branch:first-child:before {
+  width: 50%;
+  right: 0;
+  border-left: 2px solid var(--line);
+  border-top-left-radius: 10px;
+}
+.career .branch:last-child:before {
+  width: 50%;
+  left: 0;
+  border-right: 2px solid var(--line);
+  border-top-right-radius: 10px;
+}
+.career .branch:after {
+  content: '';
+  order: -1;
+  height: 5vh;
+  border-left: 2px solid var(--line);
+}
+.career .branch:is(:first-child, :last-child):after {
+  border: 0;
+}
+.career .stem:after,
+.career .branch button:before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  border: solid var(--line);
+  border-width: 0 2px 2px 0;
+  transform: translate(-55%, -1px) rotate(45deg);
+}
+.career .branch button:before {
+  bottom: 100%;
+}
+.career .branch button {
+  position: relative;
+  font-size: clamp(13px, 2.1cqw, 26px);
+  padding: 1.4em 0.15em;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.career .branch button:hover {
+  border-color: #006ae3;
+  box-shadow: 0 6px 18px #006ae334;
+  color: #0059bd;
+}
+.career .badge {
+  display: grid;
+  place-items: center;
+  width: 3em;
+  height: 3em;
+  border-radius: 23%;
+  color: white;
+  box-shadow:
+    inset 0 4px 8px #ffffff44,
+    inset 0 -4px 8px #0001;
+}
+.career .controls {
+  position: absolute;
+  bottom: 16px;
+  right: 9px;
+}
+.career .controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  font-size: 12px;
+}
+.career .controls button:hover {
+  color: #006ae3;
+}
+.career .controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.career .controls button + button {
+  border-top: 1px solid #d1dae5;
+}
+@keyframes flow-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .career .diagram {
+    animation: none;
+  }
+}
+@media (min-width: 1050px) {
+  .career .branch button {
+    flex-direction: row;
+    padding: 1.4em 0.6em;
+    font-size: clamp(15px, 1.48cqw, 24px);
+    gap: 0.6em;
+  }
+  .career .branch button > svg {
+    color: #006ee6;
+  }
+}
+@media (min-width: 768px) {
+  .career .controls {
+    top: 20px;
+    right: 16px;
+    bottom: auto;
+  }
+}
+@media (max-width: 767px) {
+  .career .identity.node {
+    padding: 16px;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 15px;
+  }
+  .career .portrait {
+    width: 78px;
+    font-size: 26px;
+  }
+  .career .intro {
+    border: 0;
+    padding: 0;
+  }
+  .career .intro h1 {
+    font-size: 22px;
+  }
+  .career .intro :is(button, .resume) {
+    padding: 7px;
+    font-size: 11px;
+  }
+  .career .actions {
+    gap: 5px;
+    margin-top: 8px;
+  }
+  .career .intro :is(button, .resume) svg {
+    display: none;
+  }
+  .career .role {
+    font-size: 16px;
+  }
+  .career .toolbar {
+    margin: 10px 6px;
+  }
+  .career .toolbar {
+    font-size: 13px;
+    gap: 8px;
+    padding: 10px;
+  }
+  .career .viewport {
+    padding: 22px 8px 70px;
+  }
+  .career .branch:nth-child(odd):before {
+    width: 50%;
+    right: 0;
+    border-left: 2px solid var(--line);
+    border-top-left-radius: 9px;
+  }
+  .career .branch:nth-child(even):before {
+    width: 50%;
+    left: 0;
+    border-right: 2px solid var(--line);
+    border-top-right-radius: 9px;
+  }
+  .career .branch:after {
+    border: 0;
+    height: 30px;
+  }
+  .career .branch:nth-child(odd) {
+    border-right: 2px solid var(--line);
+  }
+  .career .branch:nth-child(3) {
+    border-color: transparent;
+  }
+  .career .branch button {
+    font-size: clamp(12px, 4cqw, 19px);
+    padding: 12px 0;
+    gap: 7px;
+  }
+  .career .controls {
+    flex-direction: row;
+    bottom: 8px;
+  }
+  .career .controls button + button {
+    border: 0;
+  }
+}
+
+.career .intro button:disabled {
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+.career .tour-primary,
+.career .tour button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 7px;
+  padding: 8px 13px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.career .tour-primary {
+  background: #0063d4;
+  color: white;
+}
+.career .tour-primary:hover {
+  background: #004fa9;
+}
+.career .tour {
+  position: sticky;
+  top: 8px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: min(920px, calc(100% - 140px));
+  margin: 12px auto;
+  padding: 14px 20px;
+  background: white;
+  border-radius: 14px;
+  border: 1px solid #bbd4f4;
+  box-shadow: 0 4px 18px #124c8f22;
+  font-size: 14px;
+}
+.career .tour button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.career .tour button:not(.tour-primary):enabled:hover {
+  background: #edf6ff;
+}
+.career [data-highlight] {
+  outline: 3px solid #006ee6;
+  outline-offset: 3px;
+  box-shadow: 0 0 25px #0070ee55;
+  scroll-margin: 180px 0 65px;
+}
+.career .branch[data-playing],
+.career .diagram:has([data-playing]) :is(.stem, .fork) {
+  --line: #006ee6;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .career .branch[data-playing]:after,
+  .career .branch[data-playing]:before {
+    animation: trace-branch 0.55s ease-out;
+  }
+  @keyframes trace-branch {
+    from {
+      clip-path: inset(0 0 100%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+@media (max-width: 980px) {
+  .career .tour {
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px;
+    font-size: 13px;
+  }
+  .career .tour button {
+    padding: 8px;
+  }
+}
+@media (max-width: 767px) {
+  .career .toolbar strong {
+    display: none;
+  }
+  .career .toolbar {
+    gap: 5px;
+    font-size: 12px;
+    padding: 7px;
+  }
+  .career .toolbar .tour-primary {
+    padding: 6px 9px;
+  }
+  .career .tour {
+    width: calc(100% - 16px);
+  }
+}
+
+.career [data-tour] .diagram h2 {
+  scroll-margin-top: 185px;
+}
+.career [data-tour] .diagram:has(article) .stem {
+  height: 26px;
+  border-color: #006ee6;
+}
+.career [data-tour] article.node {
+  padding: 14px 18px;
+  font-size: 18px;
+}
+.career [data-tour] .viewport {
+  padding-block: 12px 60px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .career [data-tour] [data-highlight]:not(:disabled) {
+    animation: tour-focus 1.35s ease-in-out both;
+  }
+  .career [data-tour] .diagram:has(article) {
+    animation: tour-open 0.42s ease-out;
+  }
+  .career [data-tour] article {
+    animation: tour-open 0.4s ease-out both;
+  }
+  .career [data-tour] .diagram > div:nth-child(4) article {
+    animation-delay: 0.22s;
+  }
+  .career [data-tour] .diagram > div:nth-child(5) article {
+    animation-delay: 0.44s;
+  }
+}
+@keyframes tour-focus {
+  0% {
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    transform: scale(1.045);
+  }
+}
+@keyframes tour-open {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.career .flow-content .node {
+  font-size: 17px;
+  padding: 22px;
+}
+.career .flow-content p {
+  font-size: 15px;
+  font-weight: 400;
+  color: #405570;
+  line-height: 1.55;
+  margin-top: 5px;
+}
+.career .signature {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: absolute;
+  left: 16px;
+  bottom: 12px;
+  color: #164674;
+  background: #ffffffed;
+  border-radius: 20px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.career .signature:hover {
+  text-decoration: underline;
+}
+.career .architecture {
+  margin: auto;
+  padding: 24px;
+  border-radius: 18px;
+  background: #f0f7ff;
+  color: #091836;
+  width: min(850px, 94vw);
+}
+.career .architecture::backdrop {
+  background: #051b3c66;
+}
+.career .skill-tree {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+}
+.career .skill-tree button {
+  border: 1px solid #cab4ee;
+  padding: 9px 16px;
+  border-radius: 10px;
+  color: #6733aa;
+  font-size: 15px;
+}
+.career .skill-tree [aria-pressed='true'] {
+  background: #6733aa;
+  color: white;
+}
+.career .tour-path {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin-top: 10px;
+  font-size: 11px;
+  text-align: center;
+}
+.career .tour-path li {
+  position: relative;
+  isolation: isolate;
+}
+.career .tour-path li:not(:first-child):before {
+  content: '';
+  position: absolute;
+  height: 2px;
+  width: 100%;
+  right: 50%;
+  top: 10px;
+  background: #c8d7e8;
+  z-index: -1;
+}
+.career .tour-path span {
+  display: block;
+  width: 22px;
+  line-height: 22px;
+  margin: auto;
+  border-radius: 50%;
+  background: #e2ebf8;
+  font-weight: 700;
+}
+.career .tour-path li:is([data-done='true'], [aria-current]):before {
+  background: #138448;
+}
+.career .tour-path [data-done='true'] span {
+  background: #138448;
+  color: white;
+}
+.career .tour-path [aria-current] {
+  font-weight: 700;
+  color: #004db0;
+}
+.career .tour-path [aria-current] span {
+  background: #005fcc;
+  color: white;
+}
+.career .tour-path li {
+  isolation: auto;
+}
+.career .tour-path {
+  isolation: isolate;
+}
+.career .tour > div:first-child {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+.career .tour > div:last-child {
+  flex-shrink: 0;
+}
+.career .diagram:has(.branch:nth-child(1) button:is(:hover, :focus-visible)) {
+  --path: #7735d5;
+  --target: 12.5%;
+}
+.career .diagram:has(.branch:nth-child(2) button:is(:hover, :focus-visible)) {
+  --path: #d58200;
+  --target: 37.5%;
+}
+.career .diagram:has(.branch:nth-child(3) button:is(:hover, :focus-visible)) {
+  --path: #0668d9;
+  --target: 62.5%;
+}
+.career .diagram:has(.branch:nth-child(4) button:is(:hover, :focus-visible)) {
+  --path: #de316e;
+  --target: 87.5%;
+}
+.career
+  .canvas:not([data-tour])
+  .diagram:has(.branch button:is(:hover, :focus-visible))
+  :is(.stem, .fork) {
+  --line: var(--path);
+}
+.career .branch button:is(:hover, :focus-visible) {
+  border-color: var(--path);
+  --line: var(--path);
+}
+.career .choices {
+  position: relative;
+}
+.career
+  .canvas:not([data-tour])
+  .choices:has(button:is(:hover, :focus-visible)):after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  top: 0;
+  height: 5vh;
+  left: min(50%, var(--target));
+  right: calc(100% - max(50%, var(--target)));
+  border-top: 3px solid var(--path);
+}
+.career
+  .choices:has(
+    .branch:nth-child(-n + 2) button:is(:hover, :focus-visible)
+  ):after {
+  border-left: 3px solid var(--path);
+  border-top-left-radius: 9px;
+}
+.career
+  .choices:has(
+    .branch:nth-child(n + 3) button:is(:hover, :focus-visible)
+  ):after {
+  border-right: 3px solid var(--path);
+  border-top-right-radius: 9px;
+}
+@media (max-width: 767px) {
+  .career .toolbar .rounded-full {
+    display: none;
+  }
+  .career .signature {
+    bottom: 59px;
+    left: 8px;
+    font-size: 11px;
+  }
+  .career .viewport {
+    padding-bottom: 110px;
+  }
+  .career .tour-path {
+    font-size: 10px;
+  }
+  .career
+    .canvas:not([data-tour])
+    .choices:has(button:is(:hover, :focus-visible)):after {
+    display: none;
+  }
+  .career .branch:has(button:is(:hover, :focus-visible)) {
+    --line: var(--path);
+  }
+}
+.career .debug {
+  width: min(420px, 94vw);
+  max-height: 75svh;
+  margin-right: 3vw;
+}
+@media (min-width: 768px) {
+  .career .skill-tree {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    position: relative;
+    margin-top: 48px;
+  }
+  .career .skill-tree:before {
+    content: '';
+    position: absolute;
+    width: 67%;
+    height: 20px;
+    top: -20px;
+    left: 16.5%;
+    border: 2px solid #cab4ee;
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+  }
+  .career .skill-tree:after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: -40px;
+    height: 40px;
+    border-left: 2px solid #cab4ee;
+  }
+}
+@media (max-width: 767px) {
+  .career .toolbar {
+    width: calc(100% - 12px);
+    justify-content: space-between;
+  }
+  .career .toolbar > svg {
+    display: none;
+  }
+  .career .toolbar .border-l {
+    padding: 0;
+    border: none;
+  }
+}
+
+.career .run-guide {
+  position: relative;
+  display: inline-flex;
+}
+.career #run-guide-text {
+  visibility: hidden;
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 9px);
+  left: 50%;
+  translate: -50% 0;
+  width: max-content;
+  max-width: min(220px, 58vw);
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: #032d60;
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  text-align: center;
+  text-wrap: balance;
+  box-shadow: 0 4px 12px #032d6033;
+}
+.career #run-guide-text:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 10px;
+  background: #032d60;
+  clip-path: polygon(
+    0 100%,
+    calc(50% - 9px) 100%,
+    50% 0,
+    calc(50% + 9px) 100%,
+    100% 100%
+  );
+}
+.career .run-guide[data-hint='welcome'] #run-guide-text,
+.career .run-guide[data-hint='idle']:focus-within #run-guide-text {
+  visibility: visible;
+}
+@media (hover: hover) {
+  .career .run-guide[data-hint='idle']:hover #run-guide-text {
+    visibility: visible;
+  }
+}
+.career .contact-card {
+  margin: auto;
+  width: min(410px, 94vw);
+  padding: 22px;
+  border-radius: 18px;
+  color: #091836;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+.career .contact-card::backdrop {
+  background: #051b3c66;
+}
+.career .contact-card > a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #005bc5;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+.career .contact-card > a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 767px) {
+  .career .identity .intro {
+    max-width: 210px;
+  }
+  .career .identity .intro a {
+    font-size: 12px;
+  }
+  .career .identity .intro .text-xs {
+    font-size: 11px;
+  }
+}
