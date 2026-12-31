@@ -583,24 +583,6 @@
 .career .architecture::backdrop {
   background: #051b3c66;
 }
-.career .skill-tree {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin: 22px 0;
-}
-.career .skill-tree button {
-  border: 1px solid #cab4ee;
-  padding: 9px 16px;
-  border-radius: 10px;
-  color: #6733aa;
-  font-size: 15px;
-}
-.career .skill-tree [aria-pressed='true'] {
-  background: #6733aa;
-  color: white;
-}
 .career .tour-path {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -739,38 +721,6 @@
     --line: var(--path);
   }
 }
-.career .debug {
-  width: min(420px, 94vw);
-  max-height: 75svh;
-  margin-right: 3vw;
-}
-@media (min-width: 768px) {
-  .career .skill-tree {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    position: relative;
-    margin-top: 48px;
-  }
-  .career .skill-tree:before {
-    content: '';
-    position: absolute;
-    width: 67%;
-    height: 20px;
-    top: -20px;
-    left: 16.5%;
-    border: 2px solid #cab4ee;
-    border-bottom: none;
-    border-radius: 10px 10px 0 0;
-  }
-  .career .skill-tree:after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: -40px;
-    height: 40px;
-    border-left: 2px solid #cab4ee;
-  }
-}
 @media (max-width: 767px) {
   .career .toolbar {
     width: calc(100% - 12px);
@@ -833,30 +783,6 @@
     visibility: visible;
   }
 }
-.career .contact-card {
-  margin: auto;
-  width: min(410px, 94vw);
-  padding: 22px;
-  border-radius: 18px;
-  color: #091836;
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.5;
-}
-.career .contact-card::backdrop {
-  background: #051b3c66;
-}
-.career .contact-card > a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #005bc5;
-  padding: 10px 0;
-  overflow-wrap: anywhere;
-}
-.career .contact-card > a:hover {
-  text-decoration: underline;
-}
 @media (max-width: 767px) {
   .career .identity .intro {
     max-width: 210px;
@@ -866,5 +792,148 @@
   }
   .career .identity .intro .text-xs {
     font-size: 11px;
+  }
+}
+
+.career .journey-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+  padding: 10px 4px;
+  color: #005fc6;
+  border: 1px solid #8cb3dc;
+  border-radius: 8px;
+}
+.career .journey-nav:enabled:hover {
+  background: #edf6ff;
+}
+.career .journey-nav:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.career .career-climb {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px 0;
+  border-radius: 14px;
+  background: #eaf6ff url('../assets/images/journey.jpg') center/cover;
+  padding: 24px;
+}
+.career .career-step {
+  grid-column-end: span 2;
+  display: flex;
+  position: relative;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  background: #fffffffa;
+  border: 1px solid #95aaca;
+  border-radius: 13px;
+  box-shadow: 0 3px 7px #15396022;
+  padding: 10px 14px;
+  font:
+    500 clamp(13px, 1.3cqw, 16px)/1.35 system-ui,
+    sans-serif;
+}
+.career .step-symbol {
+  color: white;
+  display: grid;
+  place-items: center;
+  width: clamp(36px, 4cqw, 52px);
+  aspect-ratio: 1;
+  flex: none;
+  border-radius: 10px;
+}
+.career .step-text {
+  display: grid;
+  border-left: 1px solid #d3dfed;
+  padding-left: 14px;
+}
+.career .step-text strong {
+  font-size: 1.2em;
+}
+.career .career-step:hover {
+  border-color: #006ee0;
+  box-shadow: 0 3px 14px #006ee04d;
+}
+.career .career-step:not(:first-child):before,
+.career .career-step:not(:first-child):after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  top: 50%;
+  left: -1px;
+}
+.career .career-step:not(:first-child):before {
+  width: 20%;
+  height: calc(50% + 17px);
+  translate: -100% 0;
+  border: solid #173d75;
+  border-width: 2px 0 0 2px;
+  border-top-left-radius: 6px;
+}
+.career .career-step:not(:first-child):after {
+  translate: -100% -40%;
+  border-block: 6px solid transparent;
+  border-left: 10px solid #173d75;
+}
+.career .milestone-panel {
+  margin: auto;
+  padding: 24px;
+  width: min(440px, 94vw);
+  color: #091836;
+  border-radius: 16px;
+}
+.career .milestone-panel::backdrop {
+  background: #071c3e66;
+}
+@container (max-width:870px) {
+  .career .career-climb {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding: 18px 10px;
+  }
+  .career .flow-content .node.journey-card {
+    padding: 12px;
+  }
+  .career .career-step {
+    width: min(100%, 360px);
+    align-self: center;
+    gap: 9px;
+    padding: 10px;
+  }
+  .career .step-text {
+    padding-left: 9px;
+  }
+  .career .career-step:not(:first-child):before {
+    top: -25px;
+    left: 50%;
+    height: 24px;
+    width: 0;
+    border-radius: 0;
+    translate: 0 0;
+  }
+  .career .career-step:not(:first-child):after {
+    top: -1px;
+    left: 50%;
+    translate: -40% -100%;
+    border-inline: 6px solid transparent;
+    border-top: 9px solid #173d75;
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .career #run-guide-text {
+    left: auto;
+    right: 0;
+    translate: none;
+  }
+  .career #run-guide-text:before {
+    left: auto;
+    width: 112px;
   }
 }

@@ -1,4 +1,48 @@
+import { projects } from './projectCatalog';
 import { Award, BriefcaseBusiness, CodeXml, Layers } from 'lucide-react';
+
+export const journey = [
+  {
+    kind: 'Education',
+    date: '2021 – 2025',
+    title: 'B.Tech in Computer Science',
+    role: 'Poornima Institute of Engineering & Technology',
+    description:
+      'I began my Computer Science degree in 2021 and graduated in 2025 with a CGPA of 9.14.',
+  },
+  {
+    kind: 'Employment',
+    date: 'Dec 2024 – Nov 2025',
+    title: 'Geeks2Connect',
+    role: 'Salesforce Developer',
+    description:
+      'I started my career building enterprise applications, automating business processes and integrating APIs.',
+  },
+  {
+    kind: 'Employment',
+    date: '5 Jan – 31 Mar 2026',
+    title: 'Untangle IT',
+    role: 'Salesforce Developer',
+    description:
+      'I worked on several Salesforce projects at Untangle IT. I learned to use AI tools such as Claude Code to develop Lightning Web Components and Apex classes. I also learned how teams deploy changes between Salesforce environments.',
+  },
+  {
+    kind: 'Training',
+    date: 'Jun – Dec 2026',
+    title: 'Accenture',
+    role: 'Pre-onboarding training',
+    description:
+      'I began training with Accenture in June ahead of my official onboarding in December.',
+  },
+  {
+    kind: 'Employment',
+    date: '11 Dec 2026 – Present',
+    title: 'Accenture',
+    role: 'AASE',
+    description:
+      'I joined Accenture as an AASE. I continue to explore software engineering, cloud technologies and AI-assisted development.',
+  },
+] as const;
 
 // Keep the visual order and the navigation order identical.
 export const branches = [
@@ -8,16 +52,8 @@ export const branches = [
     color: '#7735d5',
     steps: [
       [
-        'React',
-        'Reusable components render the career map and each detail view.',
-      ],
-      [
-        'TypeScript',
-        'Typed branch data keeps the cards and navigation in sync.',
-      ],
-      [
-        'Tailwind CSS',
-        'Responsive utilities adapt the layout to smaller screens.',
+        'Schema Builder',
+        'Explore skills by category and follow relationships between technologies.',
       ],
     ],
   },
@@ -26,7 +62,7 @@ export const branches = [
     icon: Award,
     color: '#d58200',
     steps: [
-      ['Salesforce certification', '1 certification earned.'],
+      ['Salesforce Certified Agentforce Specialist', 'Issued November 2025'],
       ['Trailhead · Mountaineer', '36 badges · 35,825 points · 0 superbadges'],
     ],
   },
@@ -34,26 +70,16 @@ export const branches = [
     name: 'Projects',
     icon: Layers,
     color: '#0668d9',
-    steps: [
-      ['Career Map', 'A portfolio inspired by Salesforce Flow Builder.'],
-      [
-        'Build',
-        'React and Vite package the interface as a Salesforce UI Bundle.',
-      ],
-      [
-        'Explore',
-        'Choose a branch to open its steps without leaving the homepage.',
-      ],
-    ],
+    steps: projects.map(p => [p.title, p.summary]),
   },
   {
     name: 'Experience',
     icon: BriefcaseBusiness,
     color: '#de316e',
-    steps: [
-      ['Accenture', 'AASE · Salesforce development'],
-      ['Total experience', '1.3 years · Based in Jaipur'],
-    ],
+    steps: journey
+      .filter(item => item.kind === 'Employment')
+      .reverse()
+      .map(item => [item.title, item.role + ' · ' + item.date] as const),
   },
 ] as const;
 
@@ -65,12 +91,16 @@ export const profile = {
   color: '#13714c',
   steps: [
     [
-      'Pranay Sharma',
-      'I’m a Salesforce developer based in Jaipur. I work as an AASE at Accenture and have 1.3 years of professional experience. On Trailhead, I’ve earned 36 badges and reached Mountaineer rank.',
+      "Hi, I'm Pranay Sharma 👋",
+      "I'm a Computer Science graduate and software developer based in Jaipur, India, currently working as an AASE at Accenture.",
+      'With 1.3 years of professional experience, my technical expertise spans application development, Salesforce, business process automation, API integrations and AI-assisted software development.',
+      'I combine traditional software engineering knowledge with modern AI-powered development workflows to transform ideas into functional applications. I have hands-on experience using',
+      'Claude Code and other AI development tools',
+      'to accelerate development, explore implementation approaches and build applications across different technologies.',
     ],
     [
       'Behind this portfolio',
-      'I built this interactive career map with React and TypeScript inside a Salesforce UI Bundle for Experience Cloud.',
+      'I built Pranay 360 with React and TypeScript inside a Salesforce UI Bundle for Experience Cloud.',
     ],
   ],
 } as const;

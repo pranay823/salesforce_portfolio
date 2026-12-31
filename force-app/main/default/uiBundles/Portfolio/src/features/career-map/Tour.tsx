@@ -5,19 +5,19 @@ import { branches, profile } from './branches';
 export const stops = [
   {
     flow: profile,
-    text: 'I’m Pranay, a Salesforce developer. Let me show you around my career map.',
+    text: 'I’m Pranay, a Salesforce developer. Let me show you around Pranay 360.',
   },
   {
     flow: branches[0],
-    text: 'React renders the cards, TypeScript defines each branch, and Tailwind adapts the layout to your screen.',
+    text: 'Choose an object to explore its skills, then follow the connectors to related categories.',
   },
   {
     flow: branches[1],
-    text: 'I hold one Salesforce certification and have reached Mountaineer rank on Trailhead with 35,825 points.',
+    text: 'I earned my Salesforce Certified Agentforce Specialist credential in November 2025. On Trailhead, I’ve reached Mountaineer rank with 35,825 points.',
   },
   {
     flow: branches[2],
-    text: 'This map is itself a project. I built it with React and Vite inside a Salesforce UI Bundle for Experience Cloud.',
+    text: 'Explore my Salesforce projects for franchise services and inventory management. Open Project Details to see what I built.',
   },
   {
     flow: branches[3],

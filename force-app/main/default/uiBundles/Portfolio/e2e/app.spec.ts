@@ -1,13 +1,13 @@
 import { test, expect } from '@playwright/test';
 
 for (const width of [1440, 390]) {
-  test('career map and subflows at ' + width, async ({ page }) => {
+  test('Pranay 360 and subflows at ' + width, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     await expect(
       page.getByRole('heading', { name: 'Pranay Sharma' })
     ).toBeVisible();
-    const map = page.getByRole('region', { name: 'Career map' });
+    const map = page.getByRole('region', { name: 'Pranay 360' });
     const profile = map.getByRole('button', { name: 'About Me' });
     await expect(profile.getByText('About Me')).toBeVisible();
     await profile.getByText('About Me').click();
@@ -112,20 +112,15 @@ for (const width of [1440, 390]) {
   });
 }
 
-test('architecture, skill selector and local debug history', async ({
-  page,
-}) => {
+test('architecture and skill selector', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /Built for Salesforce/ }).click();
   await expect(page.getByRole('dialog')).toContainText('Vite + UI Bundle');
   await page.keyboard.press('Escape');
-  const map = page.getByRole('region', { name: 'Career map' });
+  const map = page.getByRole('region', { name: 'Pranay 360' });
   await map.getByRole('button', { name: 'Skills', exact: true }).click();
-  await page.getByRole('button', { name: 'TypeScript' }).click();
-  await expect(page.getByRole('article')).toContainText('Typed branch data');
-  await page.getByRole('button', { name: 'Debug' }).click();
-  await expect(page.getByRole('dialog')).toContainText('Opened · Skills');
-  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Administration' }).click();
+  await expect(page.getByRole('article')).toContainText('Manage access');
   await expect(page).toHaveURL(/flow=Skills/);
 });
 
@@ -152,9 +147,20 @@ test('public profile and contact links', async ({ page }) => {
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
   await page
-    .getByRole('region', { name: 'Career map' })
+    .getByRole('region', { name: 'Pranay 360' })
     .getByRole('button', { name: 'Certifications' })
     .click();
+  const credential = page
+    .getByRole('article')
+    .filter({ hasText: 'Salesforce Certified Agentforce Specialist' });
+  await expect(credential).toContainText('Issued November 2025');
+  await expect(credential.locator('img')).toHaveJSProperty('naturalWidth', 186);
+  await expect(
+    credential.getByRole('link', { name: 'Verify certification' })
+  ).toHaveAttribute(
+    'href',
+    'https://trailhead.salesforce.com/en/credentials/verification/'
+  );
   await expect(page.getByText(/35,825 points/)).toBeVisible();
   await expect(
     page.getByRole('link', { name: /View Trailblazer/ })
@@ -174,4 +180,269 @@ test('resume opens the bundled PDF in a separate tab', async ({ page }) => {
   expect(response.ok()).toBeTruthy();
   expect(response.headers()['content-type']).toContain('application/pdf');
   expect((await response.body()).subarray(0, 5).toString()).toBe('%PDF-');
+});
+
+test('training is part of the journey only', async ({ page }) => {
+  await page.goto('/');
+  const map = page.getByRole('region', { name: 'Pranay 360' });
+  await map.getByRole('button', { name: 'About Me' }).click();
+  await map.getByRole('button', { name: 'My Journey' }).click();
+  await expect(map.getByText(/11 Dec 2026/).last()).toBeVisible();
+  const markers = map
+    .getByRole('group', { name: 'Journey milestones' })
+    .getByRole('button');
+  await expect(markers).toHaveCount(5);
+  await markers.last().click();
+  await map.getByRole('button', { name: 'Previous' }).click();
+  await expect(map.getByText('Pre-onboarding training').last()).toBeVisible();
+  await page.keyboard.press('Escape');
+  await markers.first().click();
+  await expect(map.getByText(/9.14/)).toBeVisible();
+  await map.getByRole('button', { name: 'Next' }).click();
+  await expect(
+    map.getByRole('heading', { name: 'Geeks2Connect' })
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await map.getByRole('button', { name: 'Overview' }).click();
+  await expect(map.getByText(/Claude Code/)).toBeVisible();
+  await page.getByRole('navigation').getByText('Experience').click();
+  await expect(map.getByRole('listitem')).toHaveCount(3);
+  await expect(map).not.toContainText('training');
+});
+
+for (const width of [1440, 390]) {
+  test('manual journey map at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/?flow=About+me');
+    await page.getByRole('button', { name: 'My Journey' }).click();
+    const group = page.getByRole('group', { name: 'Journey milestones' });
+    const cards = group.getByRole('button');
+    await expect(cards).toHaveCount(5);
+    await expect(group).toContainText('Pre-onboarding training');
+    await expect(page.getByRole('button', { name: /Replay/ })).toHaveCount(0);
+    await cards.first().click();
+    await expect(page.getByRole('button', { name: 'Previous' })).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await cards.last().click();
+    await expect(page.getByRole('button', { name: 'Next' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Close details' }).click();
+    await expect(group.getByText('AASE', { exact: true })).toBeVisible();
+  });
+}
+
+for (const width of [390, 1440]) {
+  test('skills schema at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/?flow=Skills');
+    const schema = page.locator('.schema');
+    await expect(schema).toContainText('10 categories · 43 skills');
+    const categories = schema.locator(
+      width === 390 ? '.object-list option' : '.object-list button'
+    );
+    await expect(categories.nth(1)).toContainText('Salesforce Clouds');
+    await expect(categories.nth(2)).toContainText('Integration');
+    const search = schema.getByRole('searchbox');
+    await search.fill('copilot');
+    await expect(schema.locator('h5')).toHaveText('GitHub Copilot');
+    await schema.getByRole('button', { name: 'GitHub', exact: true }).click();
+    await expect(schema.locator('h5')).toHaveText('GitHub');
+    await search.fill('zzzz');
+    await schema.getByText('Clear search').click();
+    if (width === 390)
+      await schema
+        .getByRole('combobox')
+        .selectOption({ label: 'Frontend Development (6)' });
+    else
+      await schema
+        .locator('.object-list button')
+        .filter({ hasText: 'Frontend Development' })
+        .click();
+    await schema
+      .locator('.schema-table button')
+      .filter({ hasText: 'React' })
+      .click();
+    await expect(schema.locator('h5')).toHaveText('React');
+    expect(
+      await schema.evaluate(el => el.scrollWidth - el.clientWidth)
+    ).toBeLessThan(2);
+  });
+}
+
+for (const width of [390, 1440]) {
+  test('ProjectExchange at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/?flow=Projects');
+    const gallery = page.getByRole('region', { name: 'ProjectExchange' });
+    await expect(gallery.getByRole('article')).toHaveCount(2);
+    await expect(gallery.getByRole('link')).toHaveCount(0);
+    await gallery.getByRole('button', { name: 'Inventory' }).click();
+    await gallery.getByRole('button', { name: 'Live Demo' }).click();
+    await expect(gallery.getByRole('status')).toHaveText(
+      'Live demo is currently unavailable.'
+    );
+    await gallery.getByRole('button', { name: 'Dismiss message' }).click();
+    await gallery.getByRole('button', { name: 'Project Details' }).click();
+    await expect(page.getByRole('dialog')).toContainText('Batch Apex');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await gallery.getByRole('searchbox').fill('Google Forms');
+    await gallery.getByText('Clear filters').click();
+    await gallery.getByRole('searchbox').fill('Google Forms');
+    await gallery.getByRole('button', { name: 'Live Demo' }).click();
+    await expect(gallery.getByRole('status')).toHaveText(
+      'Live demo is currently unavailable.'
+    );
+    await gallery.getByRole('button', { name: 'Dismiss message' }).click();
+    await gallery.getByRole('button', { name: 'Project Details' }).click();
+    await expect(page.getByRole('dialog')).toContainText('Jul 2025');
+    await page.getByRole('button', { name: 'Close details' }).click();
+    await gallery.getByRole('searchbox').clear();
+    await expect(gallery.getByRole('article')).toHaveCount(2);
+    expect(
+      await gallery.evaluate(el => el.scrollWidth - el.clientWidth)
+    ).toBeLessThan(2);
+  });
+}
+
+for (const width of [390, 1440]) {
+  test('experience console at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/?flow=Experience');
+    const consoleView = page.getByRole('article', {
+      name: 'Experience Console',
+    });
+    const tabs = consoleView.getByRole('group', { name: 'Company workspaces' });
+    await expect(
+      consoleView.getByRole('heading', { name: 'Accenture' })
+    ).toBeVisible();
+    await tabs.getByText('Untangle IT').click();
+    await expect(consoleView).toContainText('31 Mar 2026');
+    const record = consoleView.getByRole('region', {
+      name: 'Employment record',
+    });
+    await expect(record).toContainText('Claude Code');
+    await expect(record).toContainText(
+      'Lightning Web Components and Apex classes'
+    );
+    await expect(record).toContainText(
+      'deploy changes between Salesforce environments'
+    );
+    await expect(
+      consoleView.getByText('Claude Code', { exact: true })
+    ).toBeVisible();
+    await expect(consoleView).toContainText('No linked projects');
+    await tabs.getByText('Geeks2Connect').click();
+    await consoleView.getByRole('button', { name: 'Contributions' }).click();
+    await expect(
+      consoleView
+        .getByText(/Automated stock reconciliation with Batch Apex/)
+        .first()
+    ).toBeVisible();
+    for (const name of [/Franchise Service/, /Inventory & Order/]) {
+      await consoleView.getByRole('button', { name }).click();
+      await expect(page.getByRole('dialog')).toContainText('Geeks2Connect');
+      await page.keyboard.press('Escape');
+      await expect(page.getByRole('dialog')).toBeHidden();
+    }
+    expect(
+      await consoleView.evaluate(el => el.scrollWidth - el.clientWidth)
+    ).toBeLessThan(2);
+  });
+}
+
+for (const width of [390, 1440]) {
+  test('contact enquiry at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.route('**/session/csrf**', route =>
+      route.fulfill({ json: { csrfToken: 'local-test' } })
+    );
+    let attempts = 0;
+    await page.route(
+      '**/services/apexrest/portfolio/enquiries**',
+      async route => {
+        const body = route.request().postDataJSON();
+        expect(body).toMatchObject({
+          subject: 'Job Opportunity',
+          fullName: 'Test Person',
+          email: 'test@example.com',
+          message: 'Test enquiry',
+        });
+        attempts++;
+        await route.fulfill({
+          status: attempts === 1 ? 500 : attempts === 2 ? 409 : 201,
+          json: { saved: attempts === 3 },
+        });
+      }
+    );
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Contact', exact: true }).click();
+    const panel = page.getByRole('dialog');
+    const submit = panel.getByRole('button', { name: 'Send Message' });
+    await submit.click();
+    expect(attempts).toBe(0);
+    await panel.getByLabel('Full name').fill('Test Person');
+    await panel.getByLabel('Email address').fill('test@example.com');
+    await panel.getByLabel('Subject').selectOption('Job Opportunity');
+    await panel.getByLabel('Message', { exact: true }).fill('Test enquiry');
+    await submit.click();
+    await expect(panel.getByRole('alert')).toContainText('email me directly');
+    await submit.click();
+    await expect(panel.getByRole('alert')).toContainText('10 minutes');
+    await submit.click();
+    await expect(panel.getByRole('status')).toContainText('received');
+    await panel.getByText('Send another message').click();
+    await expect(panel.getByLabel('Full name')).toHaveValue('');
+    expect(
+      await panel.evaluate(el => el.scrollWidth - el.clientWidth)
+    ).toBeLessThan(2);
+  });
+}
+
+for (const width of [390, 1440]) {
+  test('Pranay AI launcher at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.route('**/assets/js/bootstrap.min.js', route =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        body: `
+      window.embeddedservice_bootstrap = {
+        settings:{},
+        init(org, name) {
+          if (name === 'Pranay_AI_Chat' && this.settings.hideChatButtonOnLoad) window.dispatchEvent(new Event('onEmbeddedMessagingReady'));
+        },
+        utilAPI:{launchChat:async()=>{document.title='Chat requested'}}
+      };
+    `,
+      })
+    );
+    await page.goto('/');
+    const launcher = page.getByRole('button', { name: 'Open Pranay AI' });
+    await expect(
+      page.locator('.toolbar').getByRole('button', { name: 'Open Pranay AI' })
+    ).toBeVisible();
+    await launcher.click();
+    const panel = page.getByRole('dialog', { name: 'Pranay AI' });
+    await expect(panel).toContainText('Chat with Pranay AI');
+    await panel.getByRole('button', { name: 'Projects' }).click();
+    await expect(page).toHaveURL(/flow=Projects/);
+    await launcher.click();
+    await page.keyboard.press('Escape');
+    await expect(panel).toBeHidden();
+    await expect(page).toHaveURL(/flow=Projects/);
+    await launcher.click();
+    await panel.getByText('Chat with Pranay AI').click();
+    await expect(page).toHaveTitle('Chat requested');
+    await expect(panel).toBeHidden();
+  });
+}
+
+test('Pranay AI keeps navigation available when chat fails locally', async ({ page }) => {
+  await page.route('**/bootstrap.min.js', route => route.abort());
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Open Pranay AI' }).click();
+  const panel = page.getByRole('dialog', { name: 'Pranay AI' });
+  await panel.getByText('Chat with Pranay AI').click();
+  await expect(panel).toContainText('approved Experience Cloud domain');
+  await panel.getByRole('button', { name: 'Projects' }).click();
+  await expect(page).toHaveURL(/flow=Projects/);
 });

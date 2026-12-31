@@ -1,3 +1,4 @@
+import { PranayAI } from '../features/career-map/PranayAI';
 import resumeUrl from '../assets/Pranay-Sharma-Resume.pdf?url';
 import { Contact, Profiles } from '../features/career-map/Contact';
 import portrait from '../assets/images/pranay.jpg';
@@ -5,7 +6,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import {
   ArrowLeft,
-  Bug,
   FileText,
   Cloud,
   Grip,
@@ -28,9 +28,6 @@ export default function Home() {
   );
   const [zoom, setZoom] = useState(100);
   const [tour, setTour] = useState<TourState | null>(null);
-  const debug = useRef<HTMLDialogElement>(null);
-  const history = useRef<string[]>([]);
-  const [entries, setEntries] = useState<string[]>([]);
   const architecture = useRef<HTMLDialogElement>(null);
   const [hint, setHint] = useState<'welcome' | 'idle' | 'dismissed'>(
     selected ? 'idle' : 'welcome'
@@ -44,17 +41,6 @@ export default function Home() {
   const stop = tour && !selected ? stops[tour.index] : undefined;
   const active = stop && (stop.flow?.name ?? 'Contact');
   const detail = selected ?? (tour?.detail ? stop?.flow : undefined);
-  useEffect(() => {
-    const entry = selected
-      ? 'Opened · ' + selected.name
-      : tour
-        ? [tour.paused ? 'Paused' : detail ? 'Subflow' : 'Tour', active].join(
-            ' · '
-          )
-        : 'Career map';
-    if (history.current[history.current.length - 1] !== entry)
-      history.current = [...history.current.slice(-39), entry];
-  }, [selected, tour, detail, active]);
   function exitTour() {
     setTour(null);
     requestAnimationFrame(() => run.current?.focus());
@@ -96,11 +82,7 @@ export default function Home() {
     <div
       className="career"
       onKeyDown={event => {
-        if (
-          event.key === 'Escape' &&
-          !architecture.current?.open &&
-          !debug.current?.open
-        ) {
+        if (event.key === 'Escape' && !architecture.current?.open) {
           if (tour) exitTour();
           else if (selected) open();
           else setHint('dismissed');
@@ -111,14 +93,14 @@ export default function Home() {
         <button
           className="flex items-center gap-3 font-bold"
           onClick={() => open()}
-          aria-label="Career map home"
+          aria-label="Pranay 360 home"
         >
           <Grip size={26} />
           <span className="relative grid place-items-center text-white text-xs">
             <Cloud fill="#009de0" stroke="none" size={58} />
             <span className="absolute pt-1">PS</span>
           </span>
-          <span className="border-l border-slate-300 pl-4">Career Map</span>
+          <span className="border-l border-slate-300 pl-4">Pranay 360</span>
         </button>
         <nav
           aria-label="Portfolio"
@@ -156,7 +138,7 @@ export default function Home() {
         <section
           ref={canvas}
           tabIndex={-1}
-          aria-label="Career map"
+          aria-label="Pranay 360"
           data-tour={tour ? (tour.paused ? 'paused' : 'running') : undefined}
           className="canvas relative flex flex-col min-w-0"
         >
@@ -173,7 +155,7 @@ export default function Home() {
                 onClick={() => open()}
                 className="border-l pl-3 border-slate-300 hover:underline"
               >
-                Career Map Flow
+                Pranay 360
               </button>
               {selected && <span>/ {selected.name}</span>}
               <span className="rounded-full bg-green-100 text-green-900 px-3 py-1 text-xs font-semibold">
@@ -204,41 +186,9 @@ export default function Home() {
                   </span>
                 </span>
               )}
-              <button
-                className="flex items-center gap-1 text-blue-800 font-semibold text-sm"
-                onClick={() => {
-                  setEntries(history.current);
-                  debug.current?.showModal();
-                }}
-              >
-                <Bug size={16} />
-                Debug
-              </button>
+              <PranayAI open={open} />
             </div>
           )}
-          <dialog
-            className="architecture debug"
-            aria-label="Debug details"
-            ref={debug}
-          >
-            <div className="flex justify-between mb-3">
-              <strong>Debug details</strong>
-              <form method="dialog">
-                <button className="text-blue-700">Close</button>
-              </form>
-            </div>
-            <p className="text-sm text-slate-600 mb-4">
-              Local portfolio activity · Last 40 events · Clears on refresh
-            </p>
-            <ol className="space-y-2">
-              {entries.map((entry, i) => (
-                <li className="bg-white p-3 rounded-lg" key={i}>
-                  <span className="text-blue-700 mr-3">{i + 1}</span>
-                  {entry}
-                </li>
-              ))}
-            </ol>
-          </dialog>
           <div className="viewport">
             <div
               className="diagram"
@@ -247,7 +197,13 @@ export default function Home() {
               key={detail?.name ?? 'home'}
             >
               {detail ? (
-                <Detail branch={detail} back={tour ? exitTour : () => open()} />
+                <Detail
+                  pause={
+                    tour ? () => setTour({ ...tour, paused: true }) : undefined
+                  }
+                  branch={detail}
+                  back={tour ? exitTour : () => open()}
+                />
               ) : (
                 <Overview open={open} active={active} />
               )}
@@ -407,7 +363,15 @@ function Overview({
   );
 }
 
-function Detail({ branch, back }: { branch: Flow; back: () => void }) {
+function Detail({
+  branch,
+  back,
+  pause,
+}: {
+  pause?: () => void;
+  branch: Flow;
+  back: () => void;
+}) {
   const Icon = branch.icon;
   return (
     <>
@@ -416,15 +380,25 @@ function Detail({ branch, back }: { branch: Flow; back: () => void }) {
         className="flex items-center gap-2 mb-5 text-blue-700"
       >
         <ArrowLeft size={18} />
-        Pranay Sharma · Career map
+        Pranay Sharma · Pranay 360
       </button>
       <h2 className="node flex items-center gap-3">
         <Icon color={branch.color} />
         {branch.name}
       </h2>
       <div className="stem" />
-      <div className="flow-content w-full max-w-3xl">
-        <FlowContent branch={branch} />
+      <div
+        className={
+          branch === profile
+            ? 'flow-content w-full max-w-6xl'
+            : branch.name === 'Projects'
+              ? 'flow-content w-full max-w-6xl'
+              : branch.name === 'Skills' || branch.name === 'Experience'
+                ? 'flow-content w-full max-w-[1500px]'
+                : 'flow-content w-full max-w-3xl'
+        }
+      >
+        <FlowContent branch={branch} pause={pause} />
       </div>
     </>
   );

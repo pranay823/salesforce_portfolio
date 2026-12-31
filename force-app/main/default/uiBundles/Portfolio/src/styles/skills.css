@@ -1,0 +1,252 @@
+.career .schema {
+  container-type: inline-size;
+  background: white;
+  color: #16325c;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid #c2d2e5;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 5px 18px #173d6a12;
+  --line: #dbe4ef;
+}
+.schema :is(h3, h4, h5, button, label, .schema-bar) {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.schema svg {
+  flex: none;
+  color: #186bb1;
+}
+.schema button {
+  text-align: left;
+  padding: 11px 14px;
+  width: 100%;
+  line-height: 1.35;
+  transition: background 0.15s;
+}
+.schema button:hover {
+  background: #f2f7fb;
+}
+.schema button[aria-pressed='true'] {
+  box-shadow: inset 3px 0 #0176d3;
+}
+.schema .schema-bar {
+  padding: 14px 20px;
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+  flex-wrap: wrap;
+}
+.schema h3,
+.schema h5 {
+  font-size: 18px;
+  font-weight: 650;
+}
+.schema label {
+  border: 1px solid #a9bfd5;
+  border-radius: 6px;
+  padding: 7px 10px;
+  margin-left: auto;
+}
+.schema label:focus-within {
+  outline: 2px solid #0176d3;
+}
+.schema input {
+  width: 180px;
+  outline: none;
+}
+.schema-bar span {
+  font-size: 13px;
+  color: #475e78;
+}
+.schema-body {
+  display: grid;
+  grid-template-columns: clamp(250px, 22%, 295px) minmax(0, 1fr) clamp(
+      240px,
+      23%,
+      300px
+    );
+}
+.schema h4 {
+  font-weight: 650;
+  font-size: 15px;
+}
+.object-list {
+  border-right: 1px solid var(--line);
+  padding-bottom: 10px;
+}
+.object-list h4,
+.inspector h4 {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  background: #f7f9fc;
+}
+.object-list small {
+  margin-left: auto;
+  color: #516c86;
+  font-size: 12px;
+}
+.object-list select {
+  display: none;
+}
+.schema-board {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 40px;
+  padding: 22px;
+  background:
+    radial-gradient(#c2d8ee 1px, transparent 1px) center/17px 17px,
+    #f4f9ff;
+}
+.schema-table,
+.connections button {
+  background: white;
+  border: 1px solid #97b9de;
+  border-radius: 8px;
+  box-shadow: 0 3px 8px #14325114;
+}
+.schema-table {
+  overflow: hidden;
+}
+.schema-table h4 {
+  padding: 13px;
+  background: #0967b6;
+  color: white;
+}
+.schema-table h4 svg {
+  color: inherit;
+}
+.schema-table button {
+  border-top: 1px solid var(--line);
+}
+.connections {
+  display: flex;
+  flex-direction: column;
+  gap: 84px;
+  position: relative;
+}
+.connections button {
+  position: relative;
+  padding: 12px 10px;
+}
+.connections button:before,
+.connections:before,
+.connections button:after {
+  content: '';
+  position: absolute;
+  background: #729cc8;
+  left: -21px;
+  width: 20px;
+  height: 2px;
+  top: 50%;
+}
+.connections button:after {
+  width: 7px;
+  height: 7px;
+  left: -4px;
+  border-radius: 50%;
+  transform: translateY(-40%);
+}
+.connections:before {
+  left: -40px;
+}
+.connections button:not(:only-child):before {
+  height: calc(50% + 44px);
+  background: none;
+  border-left: 2px solid #729cc8;
+  border-top: 2px solid #729cc8;
+  border-radius: 7px 0 0;
+}
+.connections button:last-child:not(:only-child):before {
+  top: auto;
+  bottom: 50%;
+  transform: scaleY(-1);
+}
+.inspector {
+  border-left: 1px solid var(--line);
+}
+.inspector div {
+  padding: 20px 16px;
+}
+.inspector h5 {
+  margin-bottom: 12px;
+}
+.inspector button {
+  border-bottom: 1px solid var(--line);
+}
+@container (max-width: 1080px) {
+  .schema-body {
+    grid-template-columns: minmax(0, 1fr) 235px;
+  }
+  .object-list {
+    grid-column: 1/-1;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .schema .object-list button,
+  .schema .object-list h4 {
+    display: none;
+  }
+  .object-list select {
+    display: block;
+    width: 100%;
+    padding: 6px;
+  }
+  .schema-board {
+    padding: 16px;
+  }
+}
+@container (max-width: 740px) {
+  .schema-body {
+    display: block;
+  }
+  .schema .schema-bar {
+    gap: 9px;
+    padding: 14px;
+  }
+  .schema label {
+    order: 3;
+    width: 100%;
+  }
+  .schema input {
+    width: 100%;
+  }
+  .schema-bar span {
+    margin-left: auto;
+  }
+  .inspector {
+    border: 0;
+  }
+}
+@container (max-width: 490px) {
+  .schema-board {
+    display: block;
+  }
+  .connections {
+    gap: 0;
+    border-left: 2px solid #729cc8;
+    margin-left: 20px;
+    padding-left: 20px;
+  }
+  .connections button {
+    margin-top: 10px;
+  }
+  .schema .connections button:before {
+    height: 2px;
+    top: 50%;
+    background: #729cc8;
+    border: 0;
+  }
+  .connections:before {
+    display: none;
+  }
+  .schema h3 {
+    font-size: 16px;
+  }
+  .schema-bar span {
+    font-size: 11px;
+  }
+}
