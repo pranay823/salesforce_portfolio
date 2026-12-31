@@ -422,15 +422,6 @@ for (const width of [390, 1440]) {
     ).toBeVisible();
     await launcher.click();
     const panel = page.getByRole('dialog', { name: 'Pranay AI' });
-    await expect(panel).toContainText('Chat with Pranay AI');
-    await panel.getByRole('button', { name: 'Projects' }).click();
-    await expect(page).toHaveURL(/flow=Projects/);
-    await launcher.click();
-    await page.keyboard.press('Escape');
-    await expect(panel).toBeHidden();
-    await expect(page).toHaveURL(/flow=Projects/);
-    await launcher.click();
-    await panel.getByText('Chat with Pranay AI').click();
     await expect(page).toHaveTitle('Chat requested');
     await expect(panel).toBeHidden();
   });
@@ -441,7 +432,6 @@ test('Pranay AI keeps navigation available when chat fails locally', async ({ pa
   await page.goto('/');
   await page.getByRole('button', { name: 'Open Pranay AI' }).click();
   const panel = page.getByRole('dialog', { name: 'Pranay AI' });
-  await panel.getByText('Chat with Pranay AI').click();
   await expect(panel).toContainText('approved Experience Cloud domain');
   await panel.getByRole('button', { name: 'Projects' }).click();
   await expect(page).toHaveURL(/flow=Projects/);

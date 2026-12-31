@@ -8,20 +8,19 @@ import { initializeChat } from './webChat';
 export function PranayAI({ open }: { open: (target: Flow) => void }) {
   const panel = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
+
   async function launch() {
     if (busy) return;
     setBusy(true);
-    setFailed(false);
+    panel.current?.close();
     try {
       await initializeChat();
-      if (!panel.current?.open) return;
+
       const api = window.embeddedservice_bootstrap?.utilAPI;
       if (!api) throw new Error('Chat unavailable');
       await api.launchChat();
-      panel.current?.close();
     } catch {
-      setFailed(true);
+      panel.current?.showModal();
     } finally {
       setBusy(false);
     }
@@ -31,14 +30,16 @@ export function PranayAI({ open }: { open: (target: Flow) => void }) {
   return (
     <>
       <button
-        aria-label="Open Pranay AI"
+        aria-label={busy ? "Opening Pranay AI" : "Open Pranay AI"}
+        aria-busy={busy}
+        disabled={busy}
         aria-haspopup="dialog"
         aria-describedby="pranay-ai-tip"
         className="group relative flex h-9 shrink-0 items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-violet-700 to-purple-600 px-2 text-sm font-semibold text-white shadow-sm hover:brightness-110 md:px-3"
-        onClick={() => panel.current?.showModal()}
+        onClick={launch}
       >
-        <Sparkles size={18} />
-        <span className="hidden md:inline">Pranay AI</span>
+        <Sparkles size={18} className={busy ? "motion-safe:animate-pulse" : ""} />
+        <span className="hidden md:inline">{busy ? 'Opening…' : 'Pranay AI'}</span>
         <span
           role="tooltip"
           id="pranay-ai-tip"
@@ -64,18 +65,11 @@ export function PranayAI({ open }: { open: (target: Flow) => void }) {
           </button>
         </div>
         <div className="grid gap-3 p-5 text-sm">
-          <button
-            disabled={busy}
-            onClick={launch}
-            className="rounded-lg bg-blue-700 p-3 font-semibold text-white"
-          >
-            {busy ? 'Opening chat…' : 'Chat with Pranay AI'}
-          </button>
-          {failed && (
-            <p role="alert">
-              {['localhost', '127.0.0.1'].includes(window.location.hostname)                ? 'Live chat requires the approved Experience Cloud domain. Explore the portfolio below.'                : 'Chat couldn’t open. Refresh the page or choose a section below.'}
-            </p>
-          )}
+          <p role="alert">
+            {['localhost', '127.0.0.1'].includes(window.location.hostname)
+              ? 'Live chat requires the approved Experience Cloud domain. Explore the portfolio below.'
+              : 'Chat couldn’t open. Refresh the page or choose a section below.'}
+          </p>
           {[profile, ...branches].map(target => (
             <button
               className={link}

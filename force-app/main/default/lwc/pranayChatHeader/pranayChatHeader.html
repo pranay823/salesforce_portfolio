@@ -1,0 +1,9 @@
+<template>
+  <header>
+    <button lwc:if={showBack} type="button" onclick={back} aria-label="Back">←</button>
+    <h2>Pranay AI</h2>
+    <button lwc:if={active} type="button" class="end" onclick={endChat}>End Chat</button>
+    <button type="button" onclick={minimize} aria-label="Minimize chat" title="Minimize chat">−</button>
+    <button if:false={active} type="button" onclick={close} aria-label="Close chat" title="Close chat">×</button>
+  </header>
+</template>
