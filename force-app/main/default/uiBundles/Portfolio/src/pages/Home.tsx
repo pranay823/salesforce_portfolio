@@ -3,8 +3,8 @@ import { PranayAI } from '../features/career-map/PranayAI';
 import resumeUrl from '../assets/Pranay-Sharma-Resume.pdf?url';
 import { Contact, Profiles } from '../features/career-map/Contact';
 import portrait from '../assets/images/pranay.jpg';
-import { useEffect, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
 import {
   ArrowLeft,
   FileText,
@@ -68,6 +68,15 @@ export default function Home() {
         });
   }, [active, detail]);
   const canvas = useRef<HTMLElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const { key: locationKey } = useLocation();
+  useLayoutEffect(() => {
+    // Route changes reuse the canvas. Reset both document and zoomed canvas.
+    const start = { top: 0, left: 0, behavior: 'instant' } as const;
+    window.scrollTo(start);
+    viewport.current?.scrollTo(start);
+  }, [locationKey]);
+
   useEffect(() => {
     if (selected) canvas.current?.focus({ preventScroll: true });
   }, [selected]);
@@ -86,7 +95,6 @@ export default function Home() {
       if (destination.route === 'Home') next.delete('flow');
       else next.set('flow', destination.route);
       if (next.toString() !== params.toString()) setParams(next);
-      canvas.current?.querySelector('.viewport')?.scrollTo(0, 0);
     }
     window.addEventListener('onEmbeddedMessageSent', navigateFromChat);
     return () => window.removeEventListener('onEmbeddedMessageSent', navigateFromChat);
@@ -100,7 +108,6 @@ export default function Home() {
     setParams(next);
     setZoom(100);
     canvas.current?.focus({ preventScroll: true });
-    canvas.current?.scrollIntoView({ block: 'nearest' });
   }
 
   return (
@@ -214,7 +221,7 @@ export default function Home() {
               <PranayAI open={open} />
             </div>
           )}
-          <div className="viewport">
+          <div className="viewport" ref={viewport}>
             <div
               className="diagram"
               aria-live="polite"

@@ -12,6 +12,7 @@ import {
   Headphones,
   Import,
   Monitor,
+  PanelsTopLeft,
   Network,
   Plug,
   Search,
@@ -94,6 +95,12 @@ export const groups = [
       Network,
       'Connect Salesforce records and processes with external applications.',
       ['Apex Callouts', 'REST API', 'Salesforce Connect'],
+    ],
+    [
+      'OmniStudio',
+      PanelsTopLeft,
+      'Build guided forms with OmniScripts and display Salesforce data with FlexCards.',
+      ['Development', 'Integration', 'Experience Cloud'],
     ],
     [
       'Salesforce Multi-Framework',

@@ -239,13 +239,16 @@ for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/?flow=Skills');
     const schema = page.locator('.schema');
-    await expect(schema).toContainText('10 categories · 43 skills');
+    await expect(schema).toContainText('10 categories · 44 skills');
     const categories = schema.locator(
       width === 390 ? '.object-list option' : '.object-list button'
     );
     await expect(categories.nth(1)).toContainText('Salesforce Clouds');
     await expect(categories.nth(2)).toContainText('Integration');
     const search = schema.getByRole('searchbox');
+    await expect(schema.locator('.schema-table').getByText('OmniStudio', { exact: true })).toBeVisible();
+    await search.fill('omni');
+    await expect(schema.locator('h5')).toHaveText('OmniStudio');
     await search.fill('copilot');
     await expect(schema.locator('h5')).toHaveText('GitHub Copilot');
     await schema.getByRole('button', { name: 'GitHub', exact: true }).click();
@@ -491,3 +494,44 @@ test('Pranay AI résumé shortcut resolves to the actual PDF', async ({ page }) 
   expect(response.ok()).toBeTruthy();
   expect(response.headers()['content-type']).toContain('application/pdf');
 });
+
+for (const width of [360, 390, 1440]) {
+  test('flow spacing and scroll reset at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: width === 360 ? 800 : 580 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const viewport = page.locator('.viewport');
+    const skills = page.locator('.branch button').filter({ hasText: 'Skills' });
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    await skills.click();
+    await expect(page).toHaveURL(/flow=Skills/);
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 1500 }).toBe(0);
+    await expect(viewport).toHaveJSProperty('scrollTop', 0);
+    await page.goBack();
+    await expect(skills).toBeVisible();
+    const stemGap = await page.locator('.stem').evaluate(stem =>
+      stem.nextElementSibling!.getBoundingClientRect().top - stem.getBoundingClientRect().bottom
+    );
+    expect(stemGap).toBeGreaterThanOrEqual(7);
+    const spacing = await page.locator('.branch').evaluateAll(branches =>
+      branches.map(branch => {
+        const card = branch.querySelector('button')!.getBoundingClientRect();
+        const track = getComputedStyle(branch, '::before');
+        const box = branch.getBoundingClientRect();
+        const x = box.left + parseFloat(track.left);
+        const end = parseFloat(track.borderLeftWidth) ? x + 1 :
+          parseFloat(track.borderRightWidth) ? x + parseFloat(track.width) - 1 :
+          box.left + box.width / 2;
+        return {
+          offset: Math.abs(end - (card.left + card.width / 2)),
+          gap: card.top - (box.top + parseFloat(track.height)),
+        };
+      })
+    );
+    for (const item of spacing) {
+      expect(item.offset).toBeLessThan(0.6);
+      expect(item.gap).toBeGreaterThanOrEqual(7);
+    }
+  });
+}

@@ -3,6 +3,8 @@
   font-family: Inter, system-ui, sans-serif;
   --bar: 66px;
   --line: #566680;
+  --arrow-gap: 10px;
+  --branch-height: clamp(28px, 5vh, 60px);
 }
 .career header {
   height: var(--bar);
@@ -180,6 +182,7 @@
 .career .stem {
   width: 0;
   margin-inline: auto;
+  margin-bottom: var(--arrow-gap);
 }
 .career .stem,
 .career .fork {
@@ -199,19 +202,19 @@
 }
 .career .branch:before {
   content: '';
-  height: 5vh;
+  height: var(--branch-height);
   width: 100%;
   border-top: 2px solid var(--line);
   position: absolute;
 }
 .career .branch:first-child:before {
-  width: 50%;
+  width: calc(50% + 1px);
   right: 0;
   border-left: 2px solid var(--line);
   border-top-left-radius: 10px;
 }
 .career .branch:last-child:before {
-  width: 50%;
+  width: calc(50% + 1px);
   left: 0;
   border-right: 2px solid var(--line);
   border-top-right-radius: 10px;
@@ -219,7 +222,7 @@
 .career .branch:after {
   content: '';
   order: -1;
-  height: 5vh;
+  height: var(--branch-height);
   border-left: 2px solid var(--line);
 }
 .career .branch:is(:first-child, :last-child):after {
@@ -235,13 +238,17 @@
   height: 10px;
   border: solid var(--line);
   border-width: 0 2px 2px 0;
-  transform: translate(-55%, -1px) rotate(45deg);
+  transform: translate(-50%, -2px) rotate(45deg);
+}
+.career .stem:after {
+  left: -1px;
 }
 .career .branch button:before {
-  bottom: 100%;
+  bottom: calc(100% + var(--arrow-gap) + 1px);
 }
 .career .branch button {
   position: relative;
+  margin-top: var(--arrow-gap);
   font-size: clamp(13px, 2.1cqw, 26px);
   padding: 1.4em 0.15em;
   transition:
@@ -359,27 +366,36 @@
   .career .viewport {
     padding: 22px 8px 70px;
   }
+  .career .choices {
+    --branch-height: 30px;
+    --row-gap: 16px;
+    row-gap: var(--row-gap);
+    grid-auto-rows: 1fr;
+  }
+  /* Keep the central line independent of both columns' widths. */
+  .career .choices:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: calc(50% - 1px);
+    height: calc(50% + var(--row-gap) / 2);
+    border-left: 2px solid var(--line);
+    pointer-events: none;
+  }
   .career .branch:nth-child(odd):before {
-    width: 50%;
+    width: calc(50% + 1px);
     right: 0;
     border-left: 2px solid var(--line);
     border-top-left-radius: 9px;
   }
   .career .branch:nth-child(even):before {
-    width: 50%;
+    width: calc(50% + 1px);
     left: 0;
     border-right: 2px solid var(--line);
     border-top-right-radius: 9px;
   }
   .career .branch:after {
     border: 0;
-    height: 30px;
-  }
-  .career .branch:nth-child(odd) {
-    border-right: 2px solid var(--line);
-  }
-  .career .branch:nth-child(3) {
-    border-color: transparent;
   }
   .career .branch button {
     font-size: clamp(12px, 4cqw, 19px);
@@ -678,24 +694,24 @@
   pointer-events: none;
   position: absolute;
   top: 0;
-  height: 5vh;
-  left: min(50%, var(--target));
-  right: calc(100% - max(50%, var(--target)));
-  border-top: 3px solid var(--path);
+  height: var(--branch-height);
+  left: calc(min(50%, var(--target)) - 1px);
+  right: calc(100% - max(50%, var(--target)) - 1px);
+  border-top: 2px solid var(--path);
 }
 .career
   .choices:has(
     .branch:nth-child(-n + 2) button:is(:hover, :focus-visible)
   ):after {
-  border-left: 3px solid var(--path);
-  border-top-left-radius: 9px;
+  border-left: 2px solid var(--path);
+  border-top-left-radius: 10px;
 }
 .career
   .choices:has(
     .branch:nth-child(n + 3) button:is(:hover, :focus-visible)
   ):after {
-  border-right: 3px solid var(--path);
-  border-top-right-radius: 9px;
+  border-right: 2px solid var(--path);
+  border-top-right-radius: 10px;
 }
 @media (max-width: 767px) {
   .career .toolbar .rounded-full {
