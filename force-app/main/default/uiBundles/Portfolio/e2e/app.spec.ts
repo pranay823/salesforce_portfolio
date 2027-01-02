@@ -240,9 +240,10 @@ for (const width of [390, 1440]) {
     await page.goto('/?flow=Skills');
     const schema = page.locator('.schema');
     await expect(schema).toContainText('10 categories · 44 skills');
-    const categories = schema.locator(
-      width === 390 ? '.object-list option' : '.object-list button'
-    );
+    const categories = schema.locator('.category-rail button');
+    const viewAll = schema.getByRole('button', { name: 'View All' });
+    if (width === 390) await expect(viewAll).toBeVisible();
+    else await expect(viewAll).toBeHidden();
     await expect(categories.nth(1)).toContainText('Salesforce Clouds');
     await expect(categories.nth(2)).toContainText('Integration');
     const search = schema.getByRole('searchbox');
@@ -255,15 +256,7 @@ for (const width of [390, 1440]) {
     await expect(schema.locator('h5')).toHaveText('GitHub');
     await search.fill('zzzz');
     await schema.getByText('Clear search').click();
-    if (width === 390)
-      await schema
-        .getByRole('combobox')
-        .selectOption({ label: 'Frontend Development (6)' });
-    else
-      await schema
-        .locator('.object-list button')
-        .filter({ hasText: 'Frontend Development' })
-        .click();
+    await categories.filter({ hasText: 'Frontend Development' }).click();
     await schema
       .locator('.schema-table button')
       .filter({ hasText: 'React' })
@@ -533,5 +526,47 @@ for (const width of [360, 390, 1440]) {
       expect(item.offset).toBeLessThan(0.6);
       expect(item.gap).toBeGreaterThanOrEqual(7);
     }
+  });
+}
+
+
+for (const width of [360, 390, 768]) {
+  test('category launcher at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto('/?flow=Skills');
+    const rail = page.getByRole('group', { name: 'Skill categories' });
+    const categories = rail.getByRole('button');
+    await expect(categories).toHaveCount(10);
+    await expect(categories.first()).toBeInViewport({ ratio: 0.98 });
+    await expect(categories.nth(1)).toBeInViewport();
+    expect(await rail.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+    await categories.first().focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(categories.nth(1)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(categories.nth(1)).toHaveAttribute('aria-pressed', 'true');
+    const trigger = page.getByRole('button', { name: 'View All' });
+    const sheet = page.getByRole('dialog', { name: 'All categories' });
+    await trigger.click();
+    await expect(sheet).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(sheet).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page).toHaveURL(/flow=Skills/);
+    await page.getByRole('searchbox').fill('omni');
+    await expect(categories).toHaveCount(1);
+    await trigger.click();
+    await expect(sheet.locator('.category-grid button')).toHaveCount(10);
+    await sheet.getByRole('button', { name: /AI-Assisted Development/ }).click();
+    await expect(sheet).toBeHidden();
+    await expect(page.getByRole('searchbox')).toHaveValue('');
+    await expect(categories.last()).toHaveAttribute('aria-pressed', 'true');
+    await expect(categories.last()).toBeInViewport({ ratio: 0.98 });
+    await expect(page.locator('.schema-table h4')).toHaveText('AI-Assisted Development');
+    await trigger.click();
+    await sheet.getByRole('button', { name: 'Close categories' }).click();
+    await expect(sheet).toBeHidden();
+    await trigger.click();
+    await expect(sheet.getByRole('button', { name: /AI-Assisted Development/ })).toHaveAttribute('aria-pressed', 'true');
   });
 }

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Layers, Search, X } from 'lucide-react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { Check, LayoutGrid, Layers, Search, X } from 'lucide-react';
 import { groups, skills, byName } from './skillCatalog';
 import '../../styles/skills.css';
 
@@ -29,6 +29,25 @@ export function Skills({ pause }: { pause?: () => void }) {
     ),
   ];
   const SkillIcon = skill?.icon;
+  const sheet = useRef<HTMLDialogElement>(null);
+  const rail = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const list = rail.current;
+    if (!list) return;
+    // Scroll only the category strip, keeping the page and search field in place.
+    function revealSelection() {
+      const button = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
+      if (!list || !button || list.scrollWidth <= list.clientWidth) return;
+      list.scrollLeft =
+        button.offsetLeft - (list.clientWidth - button.offsetWidth) / 2;
+    }
+    const observer = new ResizeObserver(revealSelection);
+    observer.observe(list);
+    revealSelection();
+    return () => observer.disconnect();
+  }, [current?.name, term]);
+
   function choose(name: string) {
     pause?.();
     select(byName.get(name)!);
@@ -80,28 +99,92 @@ export function Skills({ pause }: { pause?: () => void }) {
         <div className="schema-body">
           <div className="object-list" role="group" aria-label="Objects">
             <h4>Objects</h4>
-            <select
-              aria-label="Skill category"
-              value={current.name}
-              onChange={e => chooseCategory(e.target.value)}
+            <div className="category-heading">
+              <strong>Categories</strong>
+              <button
+                aria-haspopup="dialog"
+                onClick={() => {
+                  pause?.();
+                  sheet.current?.showModal();
+                }}
+              >
+                <LayoutGrid size={16} /> View All
+              </button>
+            </div>
+            <div
+              className="category-rail"
+              ref={rail}
+              role="group"
+              aria-label="Skill categories"
+              onKeyDown={event => {
+                const buttons = Array.from(
+                  event.currentTarget.querySelectorAll('button')
+                );
+                const index = buttons.indexOf(
+                  event.target as HTMLButtonElement
+                );
+                const next = {
+                  ArrowLeft: index - 1,
+                  ArrowRight: index + 1,
+                  Home: 0,
+                  End: buttons.length - 1,
+                }[event.key];
+                if (next === undefined || !buttons[next]) return;
+                event.preventDefault();
+                buttons[next].focus();
+              }}
             >
               {matches.map(g => (
-                <option key={g.name} value={g.name}>
-                  {g.name} ({g.skills.length})
-                </option>
+                <button
+                  key={g.name}
+                  aria-pressed={current.name === g.name}
+                  onClick={() => chooseCategory(g.name)}
+                >
+                  <g.icon size={18} />
+                  {g.name}
+                  <small>{g.skills.length}</small>
+                </button>
               ))}
-            </select>
-            {matches.map(g => (
-              <button
-                key={g.name}
-                aria-pressed={current.name === g.name}
-                onClick={() => chooseCategory(g.name)}
-              >
-                <g.icon size={18} />
-                {g.name}
-                <small>{g.skills.length}</small>
-              </button>
-            ))}
+            </div>
+            <dialog
+              ref={sheet}
+              className="category-sheet"
+              aria-labelledby="category-title"
+              onKeyDown={event => event.stopPropagation()}
+              onClick={event => {
+                if (event.target === event.currentTarget)
+                  sheet.current?.close();
+              }}
+            >
+              <div className="category-sheet-title">
+                <h3 id="category-title">All categories</h3>
+                <button
+                  aria-label="Close categories"
+                  onClick={() => sheet.current?.close()}
+                >
+                  <X size={20} />
+                </button>
+              </div>
+              <div className="category-grid">
+                {groups.map(group => (
+                  <button
+                    key={group.name}
+                    aria-pressed={current.name === group.name}
+                    onClick={() => {
+                      sheet.current?.close();
+                      choose(group.skills[0].name);
+                    }}
+                  >
+                    <group.icon size={22} />
+                    <span>{group.name}</span>
+                    <small>{group.skills.length} skills</small>
+                    {current.name === group.name && (
+                      <Check className="category-check" size={17} />
+                    )}
+                  </button>
+                ))}
+              </div>
+            </dialog>
           </div>
           <div className="schema-board">
             <div
