@@ -220,7 +220,11 @@ for (const width of [1440, 390]) {
     await expect(cards).toHaveCount(5);
     await expect(group).toContainText('Pre-onboarding training');
     await expect(page.getByRole('button', { name: /Replay/ })).toHaveCount(0);
+    const institute = 'Poornima Institute of Engineering and Technology';
+    await expect(cards.first().getByText(institute)).toBeVisible();
+    await expect(cards.first()).toContainText('Bachelor of Technology in Computer Science');
     await cards.first().click();
+    await expect(page.locator('.milestone-panel')).toContainText(institute);
     await expect(page.getByRole('button', { name: 'Previous' })).toBeDisabled();
     await page.keyboard.press('Escape');
     await cards.last().click();

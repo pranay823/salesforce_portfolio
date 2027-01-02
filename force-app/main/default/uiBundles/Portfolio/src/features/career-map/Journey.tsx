@@ -56,6 +56,9 @@ export function Journey() {
                 <span>
                   {point.kind === 'Education' ? point.title : point.role}
                 </span>
+                {point.kind === 'Education' && (
+                  <span className="mt-1 text-slate-700">{point.role}</span>
+                )}
                 <span className="text-slate-600">{point.date}</span>
               </span>
               {i === last && (

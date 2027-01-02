@@ -5,10 +5,10 @@ export const journey = [
   {
     kind: 'Education',
     date: '2021 – 2025',
-    title: 'B.Tech in Computer Science',
-    role: 'Poornima Institute of Engineering & Technology',
+    title: 'Bachelor of Technology in Computer Science',
+    role: 'Poornima Institute of Engineering and Technology',
     description:
-      'I began my Computer Science degree in 2021 and graduated in 2025 with a CGPA of 9.14.',
+      'I completed my engineering degree at Poornima Institute of Engineering and Technology in 2025 with a CGPA of 9.14.',
   },
   {
     kind: 'Employment',
