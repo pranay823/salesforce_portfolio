@@ -1,3 +1,4 @@
+import { chatDestination, portfolioRoute } from '../features/career-map/chatNavigation';
 import { PranayAI } from '../features/career-map/PranayAI';
 import resumeUrl from '../assets/Pranay-Sharma-Resume.pdf?url';
 import { Contact, Profiles } from '../features/career-map/Contact';
@@ -23,8 +24,12 @@ import '../styles/career-map.css';
 
 export default function Home() {
   const [params, setParams] = useSearchParams();
-  const selected = [profile, ...branches].find(
-    branch => branch.name === params.get('flow')
+  const flow = portfolioRoute(params.get('flow'));
+  useEffect(() => {
+    if (flow === 'Resume') window.location.replace(resumeUrl);
+  }, [flow]);
+  const selected = flow === 'MyJourney' ? profile : [profile, ...branches].find(
+    branch => branch.name === flow
   );
   const [zoom, setZoom] = useState(100);
   const [tour, setTour] = useState<TourState | null>(null);
@@ -66,6 +71,26 @@ export default function Home() {
   useEffect(() => {
     if (selected) canvas.current?.focus({ preventScroll: true });
   }, [selected]);
+
+  const lastMessage = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    function navigateFromChat(event: Event) {
+      const destination = chatDestination(event);
+      if (!destination || document.querySelector('dialog[open]')) return;
+      if (destination.id && destination.id === lastMessage.current) return;
+      lastMessage.current = destination.id;
+      setTour(null);
+      setHint('dismissed');
+      setZoom(100);
+      const next = new URLSearchParams(params);
+      if (destination.route === 'Home') next.delete('flow');
+      else next.set('flow', destination.route);
+      if (next.toString() !== params.toString()) setParams(next);
+      canvas.current?.querySelector('.viewport')?.scrollTo(0, 0);
+    }
+    window.addEventListener('onEmbeddedMessageSent', navigateFromChat);
+    return () => window.removeEventListener('onEmbeddedMessageSent', navigateFromChat);
+  }, [params, setParams]);
 
   function open(branch?: Flow) {
     setTour(null);

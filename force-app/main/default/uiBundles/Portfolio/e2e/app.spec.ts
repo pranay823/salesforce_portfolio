@@ -440,3 +440,54 @@ test('Pranay AI keeps navigation available when chat fails locally', async ({ pa
   await panel.getByRole('button', { name: 'Projects' }).click();
   await expect(page).toHaveURL(/flow=Projects/);
 });
+
+for (const width of [390, 1440]) {
+  test('Pranay AI section links at ' + width, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/?source=test');
+    const base = 'https://pranaysharma-dev-ed.develop.my.site.com/Portfolio/';
+    const message = (text: string, role = 'Chatbot', id = text) =>
+      page.evaluate(({ text, role, id }) => {
+        const conversationEntry = {
+          identifier: id,
+          sender: { role },
+          entryPayload: JSON.stringify({ abstractMessage: { staticContent: { text } } }),
+        };
+        window.dispatchEvent(new CustomEvent('onEmbeddedMessageSent', {
+          detail: { conversationEntry },
+        }));
+      }, { text, role, id });
+    await message(base + '?flow=Projects', 'EndUser');
+    await message('He worked on two projects.');
+    await message('https://example.com/?flow=Skills');
+    await message(base + '?flow=Skills&redirect=bad');
+    await message(base + 'assets/Pranay-Sharma-Resume.pdf');
+    await message(base + '?flow=Resume');
+    await expect(page).toHaveURL(/\?source=test$/);
+    for (const flow of ['Projects', 'Skills', 'Experience', 'Certifications', 'About+me', 'MyJourney']) {
+      await message('Open ' + flow + ': ' + base + '?flow=' + flow + '\nMinimize chat to see the section.');
+      await expect(page).toHaveURL(url => url.search === '?source=test&flow=' + flow);
+    }
+    await expect(page.getByRole('group', { name: 'Journey milestones' })).toBeVisible();
+    await message(base + '?flow=Contact');
+    await expect(page.getByRole('dialog', { name: 'Contact Pranay' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/\?source=test$/);
+    await message(base + '?flow=Contact');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.goto('/?flow=Journey');
+    await expect(page.getByRole('group', { name: 'Journey milestones' })).toBeVisible();
+    await message(base);
+    await expect(page.getByRole('link', { name: 'View Resume' })).toHaveAttribute('href', /assets\/Pranay-Sharma-Resume\.pdf$/);
+  });
+}
+
+test('Pranay AI résumé shortcut resolves to the actual PDF', async ({ page }) => {
+  const pdf = page.waitForResponse(response =>
+    response.url().endsWith('/assets/Pranay-Sharma-Resume.pdf')
+  );
+  await page.goto('/?flow=Resume', { waitUntil: 'commit' });
+  const response = await pdf;
+  expect(response.ok()).toBeTruthy();
+  expect(response.headers()['content-type']).toContain('application/pdf');
+});

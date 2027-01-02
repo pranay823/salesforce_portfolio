@@ -36,6 +36,15 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: resolve(__dirname, 'dist'),
       assetsDir: 'assets',
+      // Pranay AI shares the same permanent PDF address as the homepage.
+      rollupOptions: {
+        output: {
+          assetFileNames: asset =>
+            asset.names.includes('Pranay-Sharma-Resume.pdf')
+              ? 'assets/Pranay-Sharma-Resume.pdf'
+              : 'assets/[name]-[hash][extname]',
+        },
+      },
       sourcemap: false,
     },
 

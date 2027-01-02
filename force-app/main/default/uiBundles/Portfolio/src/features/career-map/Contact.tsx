@@ -1,5 +1,7 @@
 import { Mail, Phone, Linkedin, Github, Mountain } from 'lucide-react';
-import { useRef, useState, type FormEvent } from 'react';
+import { portfolioRoute } from './chatNavigation';
+import { useSearchParams } from 'react-router';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Send, CircleCheck, ChevronDown } from 'lucide-react';
 import { Input } from '../../components/ui/input';
@@ -64,6 +66,14 @@ export function Profiles({ iconOnly = false }: { iconOnly?: boolean }) {
 
 export function Contact({ highlight }: { highlight: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    if (portfolioRoute(params.get('flow')) !== 'Contact') return;
+    dialog.current?.showModal();
+    const next = new URLSearchParams(params);
+    next.delete('flow');
+    setParams(next, { replace: true });
+  }, [params, setParams]);
   const [state, setState] = useState<
     'idle' | 'sending' | 'sent' | 'duplicate' | 'error'
   >('idle');

@@ -4,7 +4,8 @@ import { Journey } from './Journey';
 import { Profiles, links } from './Contact';
 import badge from '../../assets/images/agentforce-specialist.png';
 import portrait from '../../assets/images/pranay.jpg';
-import { useState } from 'react';
+import { portfolioRoute } from './chatNavigation';
+import { useSearchParams } from 'react-router';
 import {
   ExternalLink,
   Mountain,
@@ -111,7 +112,8 @@ export function FlowContent({
 }
 
 function About({ pause }: { pause?: () => void }) {
-  const [tab, setTab] = useState<'Overview' | 'My Journey'>('Overview');
+  const [params, setParams] = useSearchParams();
+  const tab = portfolioRoute(params.get('flow')) === 'MyJourney' ? 'My Journey' : 'Overview';
   const [first, second] = profile.steps;
   return (
     <article
@@ -144,7 +146,9 @@ function About({ pause }: { pause?: () => void }) {
             aria-pressed={tab === label}
             onClick={() => {
               if (label === 'My Journey') pause?.();
-              setTab(label);
+              const next = new URLSearchParams(params);
+              next.set('flow', label === 'My Journey' ? 'MyJourney' : profile.name);
+              setParams(next, { replace: true });
             }}
           >
             {label}
