@@ -1,0 +1,43 @@
+{
+  "type" : "sfdc_cms__view",
+  "title" : "Home",
+  "contentBody" : {
+    "component" : {
+      "children" : [ {
+        "children" : [ {
+          "attributes" : { "customHeaderComponent" : "c/pranayChatHeader" },
+          "definition" : "embeddedMessaging:container",
+          "id" : "b074c376-32b9-4f43-85b7-3288397e9407",
+          "type" : "component"
+        } ],
+        "id" : "7adc7ec3-9d2d-4525-a17d-e7256e5eb70f",
+        "name" : "content",
+        "title" : "content",
+        "type" : "region"
+      }, {
+        "children" : [ {
+          "attributes" : {
+            "customHeadTags" : "",
+            "description" : "",
+            "pageTitle" : "Home",
+            "recordId" : "{!recordId}"
+          },
+          "definition" : "community_builder:seoAssistant",
+          "id" : "5c48e518-7f94-4f34-a559-ac3bae9fab78",
+          "type" : "component"
+        } ],
+        "id" : "17d5c687-ac11-4751-805c-1af998dbf7cb",
+        "name" : "sfdcHiddenRegion",
+        "title" : "sfdcHiddenRegion",
+        "type" : "region"
+      } ],
+      "definition" : "embedded_service_iframe:frameLayout",
+      "id" : "a5f95853-364b-43bc-8b45-fe428b9569a9",
+      "type" : "component"
+    },
+    "dataProviders" : [ ],
+    "themeLayoutType" : "Inner",
+    "viewType" : "home"
+  },
+  "urlName" : "home"
+}
